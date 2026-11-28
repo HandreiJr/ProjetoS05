@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INATEL CONNECT | Plataforma Acadêmica & Mentoria Peer-to-Peer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ==================== TELA DE LOGIN / CADASTRO ==================== -->
+    <div id="auth-screen" class="auth-gateway">
+        <div class="auth-visual-panel">
+            <div class="auth-brand">
+                <span class="inatel-mark white">INATEL</span>
+                <span class="sub-mark white-sub">CONNECT</span>
+            </div>
+            <div class="auth-hero-copy">
+                <p class="eyebrow-light">ECOSSISTEMA ACADÊMICO PEER-TO-PEER</p>
+                <h1>CONECTE CONHECIMENTO. ACELERE SUA GRADUAÇÃO.</h1>
+                <p>Plataforma de mentoria colaborativa, agendamento inteligente de sessões e compartilhamento de materiais entre alunos do Inatel.</p>
+            </div>
+            <div class="auth-footer-note">
+                <span>Santa Rita do Sapucaí • MG</span>
+                <span>Arquitetura UML Oficial</span>
+            </div>
+        </div>
+
+        <div class="auth-form-panel">
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Entrar</button>
+                    <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Criar Conta</button>
+                </div>
+
+                <!-- Formulário de Login -->
+                <form id="form-login" onsubmit="handleLogin(event)">
+                    <h2>Bem-vindo de volta</h2>
+                    <p class="auth-subtitle">Acesse sua conta institucional com e-mail e senha.</p>
+
+                    <div id="auth-error-msg" class="auth-alert hidden"></div>
+
+                    <label for="login-email">E-mail Institucional</label>
+                    <input type="email" id="login-email" placeholder="seu.nome@inatel.br" required>
+
+                    <label for="login-senha">Senha</label>
+                    <input type="password" id="login-senha" minlength="8" placeholder="Mínimo de 8 caracteres" required>
+
+                    <button type="submit" class="btn-primary full-width btn-lg">Entrar na Plataforma</button>
+
+                    <p class="auth-switch-hint">
+                        <a href="javascript:void(0)" onclick="openModal('modal-alterar-senha')">Esqueceu ou precisa atualizar a senha (ex: senha antiga curta)?</a>
+                    </p>
+
+                    <p class="auth-switch-hint" style="margin-top: 10px;">
+                        Ainda não possui conta? <a href="javascript:void(0)" onclick="switchAuthTab('register')">Cadastre-se agora</a>
+                    </p>
+                </form>
+
+                <!-- Formulário de Cadastro -->
+                <form id="form-register" class="hidden" onsubmit="handleRegister(event)">
+                    <h2>Criar Conta de Aluno</h2>
+                    <p class="auth-subtitle">Preencha seus dados para gerar seu perfil acadêmico.</p>
+
+                    <div id="register-error-msg" class="auth-alert hidden"></div>
+
+                    <label for="reg-nome">Nome Completo</label>
+                    <input type="text" id="reg-nome" placeholder="Ex: João Pedro Silva" required>
+
+                    <label for="reg-email">E-mail Institucional</label>
+                    <input type="email" id="reg-email" placeholder="joao.silva@inatel.br" required>
+
+                    <label for="reg-curso">Curso de Graduação</label>
+                    <select id="reg-curso" required>
+                        <option value="" disabled selected>Selecione seu curso...</option>
+                        <option value="Engenharia de Software">Engenharia de Software</option>
+                        <option value="Engenharia da Computação">Engenharia da Computação</option>
+                        <option value="Engenharia de Telecomunicações">Engenharia de Telecomunicações</option>
+                        <option value="Engenharia Biomédica">Engenharia Biomédica</option>
+                        <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                        <option value="Engenharia de Produção">Engenharia de Produção</option>
+                        <option value="Engenharia Elétrica">Engenharia Elétrica</option>
+                    </select>
+
+                    <label for="reg-modalidade">Modalidade Preferida de Estudo</label>
+                    <select id="reg-modalidade" required>
+                        <option value="Híbrido (Presencial ou Online)">Híbrido (Presencial ou Online)</option>
+                        <option value="Presencial (Campus Inatel)">Presencial (Campus Inatel)</option>
+                        <option value="Online (Google Meet / Discord)">Online (Google Meet / Discord)</option>
+                    </select>
+
+                    <label for="reg-bio">Biografia / Resumo Acadêmico</label>
+                    <textarea id="reg-bio" rows="2" placeholder="Conte brevemente em que período está e quais áreas mais gosta..." required></textarea>
+
+                    <label for="reg-senha">Senha de Acesso (mínimo 8 caracteres)</label>
+                    <input type="password" id="reg-senha" minlength="8" placeholder="Mínimo de 8 caracteres" required>
+
+                    <button type="submit" class="btn-primary full-width btn-lg">Concluir Cadastro e Entrar</button>
+
+                    <p class="auth-switch-hint">
+                        Já possui cadastro? <a href="javascript:void(0)" onclick="switchAuthTab('login')">Fazer login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APLICAÇÃO PRINCIPAL ==================== -->
+    <div id="app-shell" class="hidden">
+
+        <!-- Barra Superior Utilitária -->
+        <div class="top-utility-bar">
+            <span class="utility-brand-dot">INATEL CAMPUS • ECOSSISTEMA DE MENTORIA ACADÊMICA</span>
+            <div class="utility-actions">
+                <button id="btn-notificacoes" class="utility-btn" onclick="openModal('modal-notificacoes')">
+                    Notificações <span id="badge-notif" class="badge">0</span>
+                </button>
+                <span>•</span>
+                <button class="utility-btn" onclick="openModal('modal-alterar-senha')">Alterar Senha</button>
+                <span>•</span>
+                <button class="utility-btn" onclick="openModal('modal-denuncia')">Registrar Denúncia</button>
+                <span>•</span>
+                <button class="utility-btn logout-btn" onclick="handleLogout()">Sair da Conta</button>
+            </div>
+        </div>
+
+        <!-- Header Moderno Flutuante -->
+        <header class="main-header">
+            <div class="logo-area" onclick="scrollToSection('hero')">
+                <div class="inatel-mark">INATEL</div>
+                <span class="sub-mark">CONNECT</span>
+            </div>
+
+            <nav class="main-nav">
+                <a href="#alunos">Buscar Alunos</a>
+                <a href="#perfil">Perfil & Habilidades</a>
+                <a href="#solicitacoes">Solicitações</a>
+                <a href="#sessoes">Sessões & Materiais</a>
+                <a href="#avaliacoes">Avaliações</a>
+            </nav>
+
+            <div class="header-profile-pill" onclick="openModal('modal-editar-perfil')" title="Clique para editar seu perfil">
+                <div class="avatar-circle" id="header-avatar">--</div>
+                <div class="header-user-info">
+                    <strong id="header-user-name">Usuário</strong>
+                    <small id="header-user-course">Curso</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section Moderna -->
+        <section id="hero" class="hero-section">
+            <div class="hero-content">
+                <div class="hero-pill-badge">MENTORIA ENTRE ALUNOS • INATEL</div>
+                <h1 class="hero-title">DOMINE CADA DISCIPLINA COM QUEM JÁ CHEGOU LÁ.</h1>
+                <p class="hero-subtitle">
+                    Conecte-se com colegas de curso, compartilhe habilidades técnicas, solicite monitorias, organize sessões futuras e troque materiais de estudo em um só lugar.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="#perfil" class="btn-primary">Configurar Minhas Habilidades</a>
+                    <a href="#alunos" class="btn-secondary">Buscar Alunos</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="editorial-card">
+                    <div class="card-top-meta">
+                        <span class="card-tag">PAINEL AO VIVO</span>
+                        <span class="live-dot"></span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-num" id="stat-alunos">0</span>
+                            <span class="stat-label">Alunos Cadastrados</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-num" id="stat-sessoes">0</span>
+                            <span class="stat-label">Sessões Agendadas</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-num" id="stat-materiais">0</span>
+                            <span class="stat-label">Materiais Compartilhados</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-num" id="stat-avaliacoes">0</span>
+                            <span class="stat-label">Avaliações Registradas</span>
+                        </div>
+                    </div>
+                    <div class="hero-featured-quote">
+                        Todos os dados exibidos refletem exclusivamente as contas, sessões e interações criadas na plataforma.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 1: Buscar Alunos -->
+        <section id="alunos" class="section-container">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker">COMUNIDADE ACADÊMICA</span>
+                    <h2 class="section-title">ENCONTRE MENTORES E PARCEIROS DE ESTUDO</h2>
+                </div>
+                <div class="search-controls">
+                    <input type="text" id="input-busca-aluno" placeholder="Buscar por nome, curso ou habilidade..." oninput="renderAlunos()">
+                    <select id="select-filtro-curso" onchange="renderAlunos()">
+                        <option value="">Todos os Cursos</option>
+                        <option value="Engenharia de Software">Engenharia de Software</option>
+                        <option value="Engenharia da Computação">Engenharia da Computação</option>
+                        <option value="Engenharia de Telecomunicações">Engenharia de Telecomunicações</option>
+                        <option value="Engenharia Biomédica">Engenharia Biomédica</option>
+                        <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                        <option value="Engenharia de Produção">Engenharia de Produção</option>
+                        <option value="Engenharia Elétrica">Engenharia Elétrica</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="grid-alunos" class="cards-grid"></div>
+        </section>
+
+        <!-- Seção 2: Perfil de Conhecimento, Habilidades e Interesses -->
+        <section id="perfil" class="section-container bg-light">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker">PERFIL DE CONHECIMENTO</span>
+                    <h2 class="section-title">SUAS HABILIDADES E INTERESSES</h2>
+                </div>
+                <button class="btn-outline" onclick="openModal('modal-editar-perfil')">Editar Perfil & Disponibilidade</button>
+            </div>
+
+            <div class="perfil-overview-banner">
+                <div class="perfil-main-details">
+                    <div class="perfil-badge-row">
+                        <span class="pill-dark" id="perfil-modalidade">Disponibilidade: -</span>
+                        <span class="pill-light" id="perfil-email">-</span>
+                    </div>
+                    <h3 id="perfil-nome-display">-</h3>
+                    <p id="perfil-bio-display">-</p>
+                </div>
+                <div class="perfil-actions-quick">
+                    <button class="btn-primary" onclick="openModal('modal-nova-habilidade')">+ Adicionar Habilidade</button>
+                    <button class="btn-secondary-dark" onclick="openModal('modal-novo-interesse')">+ Adicionar Interesse</button>
+                </div>
+            </div>
+
+            <div class="two-col-split">
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <h3>Habilidades que Domino</h3>
+                        <span class="count-pill" id="count-habilidades">0</span>
+                    </div>
+                    <div id="lista-habilidades" class="items-stack"></div>
+                </div>
+
+                <div class="panel-box">
+                    <div class="panel-header">
+                        <h3>Interesses (Deseja Aprender)</h3>
+                        <span class="count-pill" id="count-interesses">0</span>
+                    </div>
+                    <div id="lista-interesses" class="items-stack"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 3: Solicitações -->
+        <section id="solicitacoes" class="section-container">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker">SOLICITAÇÕES DE MENTORIA</span>
+                    <h2 class="section-title">CENTRAL DE SOLICITAÇÕES</h2>
+                </div>
+                <button class="btn-primary" onclick="openModal('modal-nova-solicitacao')">+ Nova Solicitação</button>
+            </div>
+
+            <div id="grid-solicitacoes" class="cards-grid"></div>
+        </section>
+
+        <!-- Seção 4: Sessões, Chat & Materiais de Estudo -->
+        <section id="sessoes" class="section-container bg-dark text-white">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker text-accent">SESSÕES & COLABORAÇÃO</span>
+                    <h2 class="section-title text-white">SESSÕES ATIVAS, CONVERSAS & MATERIAIS</h2>
+                </div>
+                <button class="btn-white" onclick="openModal('modal-agendar-sessao')">+ Agendar Sessão Direta</button>
+            </div>
+
+            <div id="grid-sessoes" class="cards-grid"></div>
+        </section>
+
+        <!-- Seção 5: Avaliações -->
+        <section id="avaliacoes" class="section-container">
+            <div class="section-header">
+                <div>
+                    <span class="section-kicker">REPUTAÇÃO ACADÊMICA</span>
+                    <h2 class="section-title">FEEDBACK & AVALIAÇÕES</h2>
+                </div>
+                <button class="btn-primary" onclick="openModal('modal-nova-avaliacao')">+ Registrar Avaliação</button>
+            </div>
+
+            <div id="grid-avaliacoes" class="cards-grid"></div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-grid">
+                <div>
+                    <div class="inatel-mark white">INATEL</div>
+                    <p class="footer-desc">Plataforma acadêmica de mentoria e troca de habilidades entre estudantes do Inatel.</p>
+                </div>
+                <div>
+                    <h4>MÓDULOS DA PLATAFORMA</h4>
+                    <ul>
+                        <li>Comunidade & Busca de Alunos</li>
+                        <li>Perfil de Conhecimento, Habilidades e Interesses</li>
+                        <li>Central de Solicitações & Sessões</li>
+                        <li>Chat em Sessão & Repositório de Materiais</li>
+                        <li>Avaliações, Notificações & Ouvidoria</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>SOBRE O AMBIENTE</h4>
+                    <p class="footer-desc">Agendamento validado para datas e horários futuros a partir do momento atual, com troca de mensagens e materiais integrados.</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 INATEL CONNECT • Santa Rita do Sapucaí, MG</span>
+                <span>Conectado como: <strong id="footer-logged-user">-</strong></span>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ==================== MODAIS ==================== -->
+
+    <!-- Modal Editar Perfil -->
+    <div id="modal-editar-perfil" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Editar Perfil & Disponibilidade</h3>
+                <button class="close-modal" onclick="closeModal('modal-editar-perfil')">&times;</button>
+            </div>
+            <form onsubmit="handleEditarPerfil(event)">
+                <label>Nome Completo</label>
+                <input type="text" id="edit-aluno-nome" required>
+
+                <label>E-mail Institucional</label>
+                <input type="email" id="edit-aluno-email" required>
+
+                <label>Curso</label>
+                <select id="edit-aluno-curso" required>
+                    <option value="Engenharia de Software">Engenharia de Software</option>
+                    <option value="Engenharia da Computação">Engenharia da Computação</option>
+                    <option value="Engenharia de Telecomunicações">Engenharia de Telecomunicações</option>
+                    <option value="Engenharia Biomédica">Engenharia Biomédica</option>
+                    <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                    <option value="Engenharia de Produção">Engenharia de Produção</option>
+                    <option value="Engenharia Elétrica">Engenharia Elétrica</option>
+                </select>
+
+                <label>Biografia</label>
+                <textarea id="edit-perfil-bio" rows="3" required></textarea>
+
+                <label>Modalidade Preferida / Disponibilidade</label>
+                <select id="edit-perfil-modalidade" required>
+                    <option value="Presencial (Campus Inatel)">Presencial (Campus Inatel)</option>
+                    <option value="Online (Google Meet / Discord)">Online (Google Meet / Discord)</option>
+                    <option value="Híbrido (Presencial ou Online)">Híbrido (Presencial ou Online)</option>
+                </select>
+
+                <button type="submit" class="btn-primary full-width">Salvar Alterações</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar/Editar Habilidade -->
+    <div id="modal-nova-habilidade" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="titulo-modal-habilidade">Adicionar Habilidade</h3>
+                <button class="close-modal" onclick="closeModal('modal-nova-habilidade')">&times;</button>
+            </div>
+            <form onsubmit="handleSalvarHabilidade(event)">
+                <input type="hidden" id="hab-id">
+                <label>Nome da Habilidade</label>
+                <input type="text" id="hab-nome" placeholder="Ex: Programação Orientada a Objetos em Java" required>
+
+                <label>Categoria</label>
+                <select id="hab-categoria" required>
+                    <option value="Desenvolvimento de Software">Desenvolvimento de Software</option>
+                    <option value="Eletrônica & Embarcados">Eletrônica & Embarcados</option>
+                    <option value="Telecomunicações & Redes">Telecomunicações & Redes</option>
+                    <option value="Matemática & Física">Matemática & Física</option>
+                    <option value="Banco de Dados & IA">Banco de Dados & IA</option>
+                    <option value="Gestão & Processos">Gestão & Processos</option>
+                </select>
+
+                <label>Nível</label>
+                <select id="hab-nivel" required>
+                    <option value="Iniciante">Iniciante</option>
+                    <option value="Intermediário">Intermediário</option>
+                    <option value="Avançado">Avançado</option>
+                    <option value="Especialista / Monitor">Especialista / Monitor</option>
+                </select>
+
+                <button type="submit" class="btn-primary full-width">Salvar Habilidade</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar/Editar Interesse -->
+    <div id="modal-novo-interesse" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="titulo-modal-interesse">Adicionar Interesse</h3>
+                <button class="close-modal" onclick="closeModal('modal-novo-interesse')">&times;</button>
+            </div>
+            <form onsubmit="handleSalvarInteresse(event)">
+                <input type="hidden" id="int-id">
+                <label>Assunto que Deseja Aprender</label>
+                <input type="text" id="int-assunto" placeholder="Ex: Pesquisa Operacional, Cálculo II, React" required>
+
+                <label>Nível Desejado</label>
+                <select id="int-nivel" required>
+                    <option value="Básico / Introdução">Básico / Introdução</option>
+                    <option value="Intermediário / Prático">Intermediário / Prático</option>
+                    <option value="Avançado / Projeto">Avançado / Projeto</option>
+                </select>
+
+                <button type="submit" class="btn-primary full-width">Salvar Interesse</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Nova Solicitação -->
+    <div id="modal-nova-solicitacao" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Enviar Solicitação</h3>
+                <button class="close-modal" onclick="closeModal('modal-nova-solicitacao')">&times;</button>
+            </div>
+            <form onsubmit="handleEnviarSolicitacao(event)">
+                <label>Destinatário (Aluno)</label>
+                <select id="sol-destinatario" required></select>
+
+                <label>Tipo de Solicitação</label>
+                <select id="sol-tipo" required>
+                    <option value="Mentoria Individual">Mentoria Individual</option>
+                    <option value="Grupo de Estudo">Grupo de Estudo</option>
+                    <option value="Revisão de Projeto / FETIN">Revisão de Projeto / FETIN</option>
+                    <option value="Tira-Dúvidas de Prova">Tira-Dúvidas de Prova</option>
+                </select>
+
+                <label>Descrição</label>
+                <textarea id="sol-descricao" rows="3" placeholder="Descreva o que você precisa aprender ou revisar..." required></textarea>
+
+                <button type="submit" class="btn-primary full-width">Enviar Solicitação</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Agendar / Remarcar Sessão -->
+    <div id="modal-agendar-sessao" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="titulo-modal-sessao">Agendar Sessão</h3>
+                <button class="close-modal" onclick="closeModal('modal-agendar-sessao')">&times;</button>
+            </div>
+            <form onsubmit="handleSalvarSessao(event)">
+                <input type="hidden" id="ses-id">
+
+                <div id="sessao-error-msg" class="auth-alert hidden"></div>
+
+                <label>Aluno Participante</label>
+                <select id="ses-aluno-id" required></select>
+
+                <label>Data (a partir de hoje)</label>
+                <input type="date" id="ses-data" onchange="syncMinHorarioForSelectedDate()" required>
+
+                <label>Horário (a partir do horário atual)</label>
+                <input type="time" id="ses-horario" required>
+
+                <small id="ses-datetime-hint" class="field-hint">Selecione uma data e horário iguais ou posteriores ao momento atual.</small>
+
+                <label>Duração (em minutos)</label>
+                <input type="number" id="ses-duracao" min="15" max="240" step="15" value="60" required>
+
+                <label>Modalidade</label>
+                <select id="ses-modalidade" required>
+                    <option value="Presencial - Biblioteca Inatel">Presencial - Biblioteca Inatel</option>
+                    <option value="Presencial - Prédio 1 / Lab">Presencial - Prédio 1 / Lab</option>
+                    <option value="Online - Google Meet">Online - Google Meet</option>
+                    <option value="Online - Discord">Online - Discord</option>
+                </select>
+
+                <button type="submit" class="btn-primary full-width">Confirmar Sessão</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detalhes da Sessão: Mensagens & Materiais de Estudo -->
+    <div id="modal-detalhes-sessao" class="modal-overlay">
+        <div class="modal-box modal-large">
+            <div class="modal-header">
+                <h3 id="detalhe-sessao-titulo">Sessão</h3>
+                <button class="close-modal" onclick="closeModal('modal-detalhes-sessao')">&times;</button>
+            </div>
+            <div class="session-workspace">
+                <div class="workspace-col">
+                    <h4>Conversa da Sessão</h4>
+                    <div id="chat-mensagens-lista" class="chat-box"></div>
+                    <form onsubmit="handleEnviarMensagem(event)" class="chat-form">
+                        <input type="text" id="chat-input-conteudo" placeholder="Digite sua mensagem..." required>
+                        <button type="submit" class="btn-primary">Enviar</button>
+                    </form>
+                </div>
+
+                <div class="workspace-col">
+                    <h4>Materiais de Estudo</h4>
+                    <div id="sessao-materiais-lista" class="materials-box"></div>
+                    <form onsubmit="handleCompartilharMaterial(event)" class="material-form">
+                        <input type="text" id="mat-titulo" placeholder="Título do material (ex: Lista P1)" required>
+                        <div class="form-row-inline">
+                            <select id="mat-tipo" required>
+                                <option value="PDF / Apostila">PDF / Apostila</option>
+                                <option value="Repositório GitHub">Repositório GitHub</option>
+                                <option value="Slides / Resumo">Slides / Resumo</option>
+                                <option value="Vídeo / Link">Vídeo / Link</option>
+                            </select>
+                            <input type="url" id="mat-link" placeholder="https://..." required>
+                        </div>
+                        <button type="submit" class="btn-secondary-dark full-width">+ Compartilhar Material</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Registrar Avaliação -->
+    <div id="modal-nova-avaliacao" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Registrar Avaliação</h3>
+                <button class="close-modal" onclick="closeModal('modal-nova-avaliacao')">&times;</button>
+            </div>
+            <form onsubmit="handleRegistrarAvaliacao(event)">
+                <label>Sessão Avaliada</label>
+                <select id="ava-sessao-id" required></select>
+
+                <label>Nota (1 a 5)</label>
+                <select id="ava-nota" required>
+                    <option value="5">5 - Excelente</option>
+                    <option value="4">4 - Muito Bom</option>
+                    <option value="3">3 - Bom</option>
+                    <option value="2">2 - Regular</option>
+                    <option value="1">1 - Insatisfatório</option>
+                </select>
+
+                <label>Comentário</label>
+                <textarea id="ava-comentario" rows="3" placeholder="Como foi a didática e o aproveitamento da sessão?" required></textarea>
+
+                <button type="submit" class="btn-primary full-width">Publicar Avaliação</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Notificações -->
+    <div id="modal-notificacoes" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Central de Notificações</h3>
+                <button class="close-modal" onclick="closeModal('modal-notificacoes')">&times;</button>
+            </div>
+            <div id="lista-notificacoes" class="items-stack"></div>
+        </div>
+    </div>
+
+    <!-- Modal Denúncia -->
+    <div id="modal-denuncia" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Registrar & Acompanhar Denúncia</h3>
+                <button class="close-modal" onclick="closeModal('modal-denuncia')">&times;</button>
+            </div>
+            <form onsubmit="handleRegistrarDenuncia(event)">
+                <label>Motivo</label>
+                <select id="den-motivo" required>
+                    <option value="Não comparecimento na sessão">Não comparecimento na sessão</option>
+                    <option value="Conduta inadequada">Conduta inadequada</option>
+                    <option value="Material impróprio ou plágio">Material impróprio ou plágio</option>
+                    <option value="Outro">Outro</option>
+                </select>
+
+                <label>Descrição detalhada</label>
+                <textarea id="den-descricao" rows="3" placeholder="Relate o ocorrido para análise..." required></textarea>
+
+                <button type="submit" class="btn-primary full-width">Registrar Denúncia</button>
+            </form>
+            <hr class="divider">
+            <h4>Minhas Denúncias Registradas</h4>
+            <div id="lista-denuncias" class="items-stack" style="margin-top: 12px;"></div>
+        </div>
+    </div>
+
+
+    <!-- Modal Alterar / Redefinir Senha -->
+    <div id="modal-alterar-senha" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Alterar Senha da Conta</h3>
+                <button class="close-modal" onclick="closeModal('modal-alterar-senha')">&times;</button>
+            </div>
+            <form onsubmit="handleAlterarSenha(event)">
+                <div id="senha-error-msg" class="auth-alert hidden"></div>
+
+                <label for="alt-senha-email">E-mail Institucional da Conta</label>
+                <input type="email" id="alt-senha-email" placeholder="seu.nome@inatel.br" required>
+
+                <label for="alt-senha-atual">Senha Atual (aceita senhas antigas de qualquer tamanho)</label>
+                <input type="password" id="alt-senha-atual" placeholder="Digite sua senha atual" required>
+
+                <label for="alt-senha-nova">Nova Senha (mínimo 8 caracteres)</label>
+                <input type="password" id="alt-senha-nova" minlength="8" placeholder="Mínimo de 8 caracteres" required>
+
+                <label for="alt-senha-confirmar">Confirmar Nova Senha</label>
+                <input type="password" id="alt-senha-confirmar" minlength="8" placeholder="Repita a nova senha" required>
+
+                <button type="submit" class="btn-primary full-width">Salvar Nova Senha</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast de Feedback -->
+    <div id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
